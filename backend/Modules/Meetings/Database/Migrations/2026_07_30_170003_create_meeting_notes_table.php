@@ -1,0 +1,3 @@
+<?php
+use Illuminate\Database\Migrations\Migration; use Illuminate\Database\Schema\Blueprint; use Illuminate\Support\Facades\Schema;
+return new class extends Migration { public function up(): void { Schema::create('meeting_notes', function(Blueprint $table): void { $table->id(); $table->foreignId('meeting_id')->constrained('meetings', indexName:'mn_meeting_fk')->cascadeOnDelete(); $table->foreignId('user_id')->constrained('users', indexName:'mn_user_fk')->cascadeOnDelete(); $table->text('body'); $table->boolean('is_private')->default(true); $table->timestamps(); }); } public function down(): void { Schema::dropIfExists('meeting_notes'); } };

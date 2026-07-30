@@ -1,0 +1,129 @@
+name: simpa
+
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: simpa-nginx
+    ports:
+      - "${SIMPA_HTTP_PORT:-8080}:80"
+    volumes:
+      - ./backend:/var/www/backend
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      backend:
+        condition: service_started
+      frontend:
+        condition: service_started
+    networks:
+      - simpa-network
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+    container_name: simpa-backend
+    working_dir: /var/www/backend
+    volumes:
+      - ./backend:/var/www/backend
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - simpa-network
+
+  queue:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+    container_name: simpa-queue
+    working_dir: /var/www/backend
+    command: php artisan queue:work redis --sleep=3 --tries=3 --timeout=120
+    restart: unless-stopped
+    volumes:
+      - ./backend:/var/www/backend
+    depends_on:
+      backend:
+        condition: service_started
+    networks:
+      - simpa-network
+
+  scheduler:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+    container_name: simpa-scheduler
+    working_dir: /var/www/backend
+    command: php artisan schedule:work
+    restart: unless-stopped
+    volumes:
+      - ./backend:/var/www/backend
+    depends_on:
+      backend:
+        condition: service_started
+    networks:
+      - simpa-network
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile
+    container_name: simpa-frontend
+    working_dir: /app
+    command: npm run dev -- --host 0.0.0.0
+    environment:
+      VITE_API_BASE_URL: /api/v1
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - ./frontend:/app
+      - simpa-frontend-node-modules:/app/node_modules
+    networks:
+      - simpa-network
+
+  mysql:
+    image: mysql:8.0-debian
+    container_name: simpa-mysql
+    restart: unless-stopped
+    ports:
+      - "${SIMPA_MYSQL_PORT:-3307}:3306"
+    environment:
+      MYSQL_DATABASE: ${SIMPA_DB_DATABASE:-simpa_db}
+      MYSQL_USER: ${SIMPA_DB_USERNAME:-simpa}
+      MYSQL_PASSWORD: ${SIMPA_DB_PASSWORD:-simpa_secret}
+      MYSQL_ROOT_PASSWORD: ${SIMPA_DB_ROOT_PASSWORD:-root_secret}
+    volumes:
+      - simpa-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping --protocol=tcp -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+    networks:
+      - simpa-network
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: simpa-redis
+    restart: unless-stopped
+    volumes:
+      - simpa-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    networks:
+      - simpa-network
+
+volumes:
+  simpa-mysql-data:
+  simpa-redis-data:
+  simpa-frontend-node-modules:
+
+networks:
+  simpa-network:
+    name: simpa-network
+    driver: bridge

@@ -1,0 +1,6 @@
+<?php
+
+declare(strict_types=1);
+namespace Modules\Reports\Providers;
+use Illuminate\Support\ServiceProvider;
+final class ReportsServiceProvider extends ServiceProvider {}

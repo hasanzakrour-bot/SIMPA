@@ -1,0 +1,3 @@
+<?php
+use Illuminate\Support\Facades\Route; use Modules\Deals\Controllers\DealController;
+Route::middleware(['api','auth:sanctum','throttle:120,1'])->prefix('api/v1')->group(function():void{Route::get('deals',[DealController::class,'index']);Route::get('deals/{deal}',[DealController::class,'show']);Route::post('deals/{deal}/transition',[DealController::class,'transition']);Route::post('deals/{deal}/payments',[DealController::class,'payment']);Route::post('deals/{deal}/documents',[DealController::class,'document']);Route::get('deal-documents/{document}/download',[DealController::class,'download']);});

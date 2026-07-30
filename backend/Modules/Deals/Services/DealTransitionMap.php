@@ -1,0 +1,6 @@
+<?php
+
+declare(strict_types=1);
+namespace Modules\Deals\Services;
+use Modules\Deals\Enums\DealStatus;
+final class DealTransitionMap { public function can(DealStatus $from,DealStatus $to): bool{return in_array($to,$this->allowed($from),true);} public function allowed(DealStatus $from): array{return match($from){DealStatus::NEW=>[DealStatus::MEETING_SCHEDULED,DealStatus::NDA_PENDING,DealStatus::CANCELLED],DealStatus::MEETING_SCHEDULED=>[DealStatus::NDA_PENDING,DealStatus::CANCELLED],DealStatus::NDA_PENDING=>[DealStatus::NDA_SIGNED,DealStatus::CANCELLED],DealStatus::NDA_SIGNED=>[DealStatus::DUE_DILIGENCE,DealStatus::CANCELLED],DealStatus::DUE_DILIGENCE=>[DealStatus::TERM_SHEET_NEGOTIATION,DealStatus::FAILED,DealStatus::CANCELLED],DealStatus::TERM_SHEET_NEGOTIATION=>[DealStatus::TERM_SHEET_SIGNED,DealStatus::FAILED,DealStatus::CANCELLED],DealStatus::TERM_SHEET_SIGNED=>[DealStatus::CONTRACTS_PENDING,DealStatus::CANCELLED],DealStatus::CONTRACTS_PENDING=>[DealStatus::PAYMENT_PENDING,DealStatus::CANCELLED],DealStatus::PAYMENT_PENDING=>[DealStatus::PARTIALLY_FUNDED,DealStatus::FUNDED,DealStatus::FAILED],DealStatus::PARTIALLY_FUNDED=>[DealStatus::FUNDED,DealStatus::FAILED],DealStatus::FUNDED=>[DealStatus::COMPLETED],default=>[]};} }

@@ -1,0 +1,12 @@
+<?php
+
+declare(strict_types=1);
+namespace Modules\InvestmentOffers\Controllers;
+use App\Http\Controllers\Controller; use App\Support\ApiResponse; use Illuminate\Http\JsonResponse; use Illuminate\Http\Request; use Modules\Interests\Models\InvestmentInterest; use Modules\InvestmentOffers\Models\InvestmentOffer; use Modules\InvestmentOffers\Requests\CounterOfferRequest; use Modules\InvestmentOffers\Requests\RespondOfferRequest; use Modules\InvestmentOffers\Requests\StoreOfferRequest; use Modules\InvestmentOffers\Resources\InvestmentOfferResource; use Modules\InvestmentOffers\Services\OfferService;
+final class InvestmentOfferController extends Controller { public function __construct(private readonly OfferService $service){}
+ public function index(Request $request): JsonResponse{$u=$request->user();$q=InvestmentOffer::query()->with(['project','investor','currentVersion','negotiationThread','deal'])->when($u->hasRole('investor'),fn($x)=>$x->where('investor_user_id',$u->id))->when($u->hasRole('startup_owner'),fn($x)=>$x->whereHas('project',fn($p)=>$p->where('owner_user_id',$u->id)))->latest();$p=$q->paginate(min($request->integer('per_page',15),100));return ApiResponse::success(InvestmentOfferResource::collection($p->getCollection()),'Offers loaded.',200,['current_page'=>$p->currentPage(),'last_page'=>$p->lastPage(),'total'=>$p->total()]);}
+ public function store(StoreOfferRequest $request,InvestmentInterest $interest): JsonResponse{return ApiResponse::success(new InvestmentOfferResource($this->service->create($request->user(),$interest,$request->safe()->except('attachment'),$request->file('attachment'))),'Offer submitted.',201);}
+ public function show(Request $request,InvestmentOffer $offer): JsonResponse{$this->authorize('view',$offer);return ApiResponse::success(new InvestmentOfferResource($offer->load(['project','investor','versions.creator','currentVersion','negotiationThread','deal'])));}
+ public function counter(CounterOfferRequest $request,InvestmentOffer $offer): JsonResponse{$this->authorize('counter',$offer);return ApiResponse::success(new InvestmentOfferResource($this->service->counter($request->user(),$offer,$request->safe()->except('attachment'),$request->file('attachment'))),'Counter offer submitted.');}
+ public function respond(RespondOfferRequest $request,InvestmentOffer $offer): JsonResponse{$this->authorize('respond',$offer);return ApiResponse::success(new InvestmentOfferResource($this->service->respond($request->user(),$offer,$request->validated('action'),$request->validated('notes'))),'Offer updated.');}
+}

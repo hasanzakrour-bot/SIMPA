@@ -1,0 +1,3 @@
+<?php
+use Illuminate\Database\Migrations\Migration; use Illuminate\Database\Schema\Blueprint; use Illuminate\Support\Facades\Schema;
+return new class extends Migration { public function up(): void { Schema::create('deal_participants', function(Blueprint $table): void { $table->id(); $table->foreignId('deal_id')->constrained('deals', indexName:'dp_deal_fk')->cascadeOnDelete(); $table->foreignId('user_id')->constrained('users', indexName:'dp_user_fk')->cascadeOnDelete(); $table->string('role',48); $table->json('permissions')->nullable(); $table->timestamps(); $table->unique(['deal_id','user_id'],'dp_deal_user_uq'); }); } public function down(): void { Schema::dropIfExists('deal_participants'); } };

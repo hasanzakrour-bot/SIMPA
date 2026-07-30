@@ -1,0 +1,3 @@
+<?php
+use Illuminate\Support\Facades\Route; use Modules\Interests\Controllers\InvestmentInterestController;
+Route::middleware(['api','auth:sanctum','throttle:120,1'])->prefix('api/v1')->group(function():void{Route::get('interests',[InvestmentInterestController::class,'index']);Route::post('startups/{project}/interests',[InvestmentInterestController::class,'store']);Route::get('interests/{interest}',[InvestmentInterestController::class,'show']);Route::post('interests/{interest}/respond',[InvestmentInterestController::class,'respond']);Route::post('interests/{interest}/withdraw',[InvestmentInterestController::class,'withdraw']);});

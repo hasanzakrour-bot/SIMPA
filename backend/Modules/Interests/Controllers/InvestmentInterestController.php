@@ -1,0 +1,12 @@
+<?php
+
+declare(strict_types=1);
+namespace Modules\Interests\Controllers;
+use App\Http\Controllers\Controller; use App\Support\ApiResponse; use Illuminate\Http\JsonResponse; use Illuminate\Http\Request; use Modules\Interests\Models\InvestmentInterest; use Modules\Interests\Requests\RespondInterestRequest; use Modules\Interests\Requests\StoreInterestRequest; use Modules\Interests\Resources\InvestmentInterestResource; use Modules\Interests\Services\InterestService; use Modules\Startups\Models\StartupProject;
+final class InvestmentInterestController extends Controller { public function __construct(private readonly InterestService $service){}
+ public function index(Request $request): JsonResponse{$user=$request->user();$q=InvestmentInterest::query()->with(['project','investor'])->when($user->hasRole('investor'),fn($x)=>$x->where('investor_user_id',$user->id))->when($user->hasRole('startup_owner'),fn($x)=>$x->whereHas('project',fn($p)=>$p->where('owner_user_id',$user->id)))->when($request->filled('status'),fn($x)=>$x->where('status',$request->string('status')))->latest();$p=$q->paginate(min($request->integer('per_page',15),100));return ApiResponse::success(InvestmentInterestResource::collection($p->getCollection()),'Interests loaded.',200,['current_page'=>$p->currentPage(),'last_page'=>$p->lastPage(),'total'=>$p->total()]);}
+ public function store(StoreInterestRequest $request,StartupProject $project): JsonResponse{return ApiResponse::success(new InvestmentInterestResource($this->service->create($request->user(),$project,$request->validated())), 'Interest submitted.',201);}
+ public function show(Request $request,InvestmentInterest $interest): JsonResponse{$this->authorize('view',$interest);return ApiResponse::success(new InvestmentInterestResource($interest->load(['project','investor'])));}
+ public function respond(RespondInterestRequest $request,InvestmentInterest $interest): JsonResponse{$this->authorize('respond',$interest);return ApiResponse::success(new InvestmentInterestResource($this->service->respond($request->user(),$interest,$request->validated('action'),$request->validated('response_message'))),'Interest updated.');}
+ public function withdraw(Request $request,InvestmentInterest $interest): JsonResponse{$this->authorize('withdraw',$interest);return ApiResponse::success(new InvestmentInterestResource($this->service->withdraw($request->user(),$interest)),'Interest withdrawn.');}
+}

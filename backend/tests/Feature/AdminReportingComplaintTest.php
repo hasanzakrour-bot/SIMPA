@@ -1,0 +1,6 @@
+<?php
+
+declare(strict_types=1);
+namespace Tests\Feature;
+use Illuminate\Foundation\Testing\RefreshDatabase; use Laravel\Sanctum\Sanctum; use Tests\Support\CreatesInvestmentWorkflowFixtures; use Tests\TestCase;
+final class AdminReportingComplaintTest extends TestCase { use RefreshDatabase,CreatesInvestmentWorkflowFixtures; public function test_user_submits_complaint_and_admin_reviews_reports(): void{$user=$this->workflowUser('investor');$admin=$this->workflowUser('super_admin');Sanctum::actingAs($user);$complaintId=$this->postJson('/api/v1/complaints',['type'=>'other','title'=>'Support request','description'=>'Please review this workflow.'])->assertCreated()->assertJsonPath('data.status','open')->json('data.id');Sanctum::actingAs($admin);$this->postJson("/api/v1/admin/complaints/{$complaintId}/review",['status'=>'resolved','resolution'=>'Resolved by operations.'])->assertOk()->assertJsonPath('data.status','resolved');$this->getJson('/api/v1/admin/operations/dashboard')->assertOk()->assertJsonStructure(['data'=>['summary','projects_by_status','deals_by_status']]);$this->getJson('/api/v1/admin/reports')->assertOk()->assertJsonStructure(['data'=>['summary','recent_deals']]);$this->get('/api/v1/admin/reports/export?format=csv')->assertOk()->assertHeader('content-type','text/csv; charset=UTF-8');} }

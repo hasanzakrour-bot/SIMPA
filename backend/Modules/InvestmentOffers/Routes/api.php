@@ -1,0 +1,3 @@
+<?php
+use Illuminate\Support\Facades\Route; use Modules\InvestmentOffers\Controllers\InvestmentOfferController;
+Route::middleware(['api','auth:sanctum','throttle:120,1'])->prefix('api/v1')->group(function():void{Route::get('offers',[InvestmentOfferController::class,'index']);Route::post('interests/{interest}/offers',[InvestmentOfferController::class,'store']);Route::get('offers/{offer}',[InvestmentOfferController::class,'show']);Route::post('offers/{offer}/counter',[InvestmentOfferController::class,'counter']);Route::post('offers/{offer}/respond',[InvestmentOfferController::class,'respond']);});

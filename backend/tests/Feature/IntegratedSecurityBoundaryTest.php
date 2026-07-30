@@ -1,0 +1,6 @@
+<?php
+
+declare(strict_types=1);
+namespace Tests\Feature;
+use Illuminate\Foundation\Testing\RefreshDatabase; use Laravel\Sanctum\Sanctum; use Modules\Deals\Enums\DealStatus; use Modules\Deals\Models\Deal; use Modules\InvestmentOffers\Enums\OfferStatus; use Modules\InvestmentOffers\Models\InvestmentOffer; use Tests\Support\CreatesInvestmentWorkflowFixtures; use Tests\TestCase;
+final class IntegratedSecurityBoundaryTest extends TestCase { use RefreshDatabase,CreatesInvestmentWorkflowFixtures; public function test_unrelated_user_cannot_read_deal(): void{$owner=$this->workflowUser('startup_owner');$investor=$this->workflowUser('investor');$outsider=$this->workflowUser('investor');$project=$this->publishedProject($owner);$offer=InvestmentOffer::query()->create(['startup_project_id'=>$project->id,'investor_user_id'=>$investor->id,'current_version_number'=>1,'status'=>OfferStatus::ACCEPTED,'currency'=>'USD']);$deal=Deal::query()->create(['startup_project_id'=>$project->id,'investor_user_id'=>$investor->id,'investment_offer_id'=>$offer->id,'status'=>DealStatus::NEW,'agreed_amount'=>1000,'agreed_equity_percentage'=>1,'currency'=>'USD']);Sanctum::actingAs($outsider);$this->getJson("/api/v1/deals/{$deal->id}")->assertForbidden();} }

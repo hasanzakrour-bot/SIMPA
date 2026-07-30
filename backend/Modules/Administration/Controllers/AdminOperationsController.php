@@ -1,0 +1,6 @@
+<?php
+
+declare(strict_types=1);
+namespace Modules\Administration\Controllers;
+use App\Http\Controllers\Controller; use App\Support\ApiResponse; use Illuminate\Http\JsonResponse; use Illuminate\Http\Request; use Illuminate\Support\Facades\DB; use Modules\Reports\Services\ReportQueryService;
+final class AdminOperationsController extends Controller { public function __construct(private readonly ReportQueryService $reports){} public function dashboard(Request $request): JsonResponse{abort_unless($request->user()->hasAnyRole(['super_admin','reviewer']),403);return ApiResponse::success(['summary'=>$this->reports->summary($request->query('from'),$request->query('to')),'projects_by_status'=>DB::table('startup_projects')->select('status',DB::raw('COUNT(*) total'))->groupBy('status')->pluck('total','status'),'projects_by_stage'=>DB::table('startup_projects')->select('stage',DB::raw('COUNT(*) total'))->groupBy('stage')->pluck('total','stage'),'deals_by_status'=>DB::table('deals')->select('status',DB::raw('COUNT(*) total'))->groupBy('status')->pluck('total','status'),'active_users_30d'=>DB::table('users')->where('updated_at','>=',now()->subDays(30))->count(),'pending_reviews'=>DB::table('startup_projects')->where('status','pending_review')->count()],'Operations dashboard loaded.');} }

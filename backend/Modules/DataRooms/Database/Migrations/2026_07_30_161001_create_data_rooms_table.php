@@ -1,0 +1,3 @@
+<?php
+use Illuminate\Database\Migrations\Migration; use Illuminate\Database\Schema\Blueprint; use Illuminate\Support\Facades\Schema;
+return new class extends Migration { public function up(): void { Schema::create('data_rooms', function(Blueprint $table): void { $table->id(); $table->foreignId('startup_project_id')->unique('dr_project_uq')->constrained('startup_projects', indexName:'dr_project_fk')->cascadeOnDelete(); $table->foreignId('owner_user_id')->constrained('users', indexName:'dr_owner_fk')->cascadeOnDelete(); $table->boolean('is_active')->default(true); $table->timestamps(); }); } public function down(): void { Schema::dropIfExists('data_rooms'); } };

@@ -1,0 +1,6 @@
+<?php
+
+declare(strict_types=1);
+namespace Modules\Reports\Controllers;
+use App\Http\Controllers\Controller; use App\Support\ApiResponse; use Illuminate\Http\JsonResponse; use Illuminate\Http\Request; use Modules\Reports\Services\ReportExportService; use Modules\Reports\Services\ReportQueryService; use Symfony\Component\HttpFoundation\Response;
+final class AdminReportController extends Controller { public function __construct(private readonly ReportQueryService $query,private readonly ReportExportService $export){} private function guard(Request $r): void{abort_unless($r->user()->hasAnyRole(['super_admin','reviewer'])||$r->user()->can('reports.manage'),403);} public function index(Request $request): JsonResponse{$this->guard($request);return ApiResponse::success(['summary'=>$this->query->summary($request->query('from'),$request->query('to')),'recent_deals'=>array_slice($this->query->dealRows(),0,20)],'Report loaded.');} public function export(Request $request): Response{$this->guard($request);$rows=$this->query->dealRows();return match($request->query('format','csv')){'xls'=>$this->export->xls($rows),'pdf'=>$this->export->pdf($rows,$this->query->summary($request->query('from'),$request->query('to'))),default=>$this->export->csv($rows)};} }

@@ -1,0 +1,3 @@
+<?php
+use Illuminate\Database\Migrations\Migration; use Illuminate\Database\Schema\Blueprint; use Illuminate\Support\Facades\Schema;
+return new class extends Migration { public function up(): void { Schema::create('data_room_folders', function(Blueprint $table): void { $table->id(); $table->foreignId('data_room_id')->constrained('data_rooms', indexName:'drf_room_fk')->cascadeOnDelete(); $table->foreignId('parent_id')->nullable()->constrained('data_room_folders', indexName:'drf_parent_fk')->cascadeOnDelete(); $table->string('name'); $table->unsignedInteger('sort_order')->default(0); $table->timestamps(); $table->index(['data_room_id','sort_order'],'drf_room_sort_idx'); }); } public function down(): void { Schema::dropIfExists('data_room_folders'); } };

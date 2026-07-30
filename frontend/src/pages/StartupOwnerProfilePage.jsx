@@ -1,0 +1,32 @@
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
+import { useFieldArray, useForm } from 'react-hook-form'
+import { Alert, CompletionBar, FormField, InlineLoader, PageHeader, PageLoader } from '../components/Ui'
+import { TagInput } from '../components/TagInput'
+import { queryClient } from '../app/queryClient'
+import { useLocale } from '../contexts/LocaleContext'
+import { getApiError } from '../services/apiClient'
+import { profileService } from '../services/profileService'
+import { emptyToNull, numberOrNull } from '../utils/payload'
+
+export function StartupOwnerProfilePage() {
+  const locale = useLocale()
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+  const profile = useQuery({ queryKey: ['profile', 'startup-owner'], queryFn: profileService.getStartupOwner })
+  const { register, control, handleSubmit, reset, setValue, watch } = useForm({ defaultValues: { working_commitment: '', commitment_percentage: '', can_relocate: false, skills: [], previous_projects: [], previous_companies: [] } })
+  const projects = useFieldArray({ control, name: 'previous_projects' })
+  const companies = useFieldArray({ control, name: 'previous_companies' })
+  const skills = watch('skills') || []
+
+  useEffect(() => {
+    if (!profile.data) return
+    reset({ working_commitment: profile.data.working_commitment || '', commitment_percentage: profile.data.commitment_percentage ?? '', can_relocate: Boolean(profile.data.can_relocate), skills: profile.data.skills || [], previous_projects: profile.data.previous_projects || [], previous_companies: profile.data.previous_companies || [] })
+  }, [profile.data, reset])
+
+  const mutation = useMutation({ mutationFn: profileService.updateStartupOwner, onSuccess: (data) => { queryClient.setQueryData(['profile', 'startup-owner'], data); setMessage(locale.t('ownerProfile.saved')); setError('') }, onError: (err) => { setError(getApiError(err)); setMessage('') } })
+  const onSubmit = (values) => mutation.mutate({ working_commitment: emptyToNull(values.working_commitment), commitment_percentage: numberOrNull(values.commitment_percentage), can_relocate: Boolean(values.can_relocate), skills: values.skills || [], previous_projects: values.previous_projects?.filter((item) => item.name?.trim()).map((item) => ({ name: item.name.trim(), description: emptyToNull(item.description) })) || [], previous_companies: values.previous_companies?.filter((item) => item.name?.trim()).map((item) => ({ name: item.name.trim(), role: emptyToNull(item.role) })) || [] })
+
+  if (profile.isLoading) return <PageLoader />
+  return <div className="page-stack"><PageHeader eyebrow={locale.t('ownerProfile.eyebrow')} title={locale.t('ownerProfile.title')} description={locale.t('ownerProfile.description')} /><section className="content-card"><CompletionBar value={profile.data?.completion_percentage} label={locale.t('ownerProfile.completion')} /><Alert type="success" onClose={() => setMessage('')}>{message}</Alert><Alert type="error" onClose={() => setError('')}>{error}</Alert><form className="form-grid section-form" onSubmit={handleSubmit(onSubmit)}><div className="form-section-title full-width"><h2>{locale.t('ownerProfile.commitment')}</h2></div><FormField label={locale.t('ownerProfile.workingMode')}><select {...register('working_commitment')}><option value="">{locale.t('common.choose')}</option><option value="full_time">{locale.t('ownerProfile.fullTime')}</option><option value="part_time">{locale.t('ownerProfile.partTime')}</option></select></FormField><FormField label={locale.t('ownerProfile.commitmentPercentage')}><div className="input-suffix"><input type="number" min="1" max="100" {...register('commitment_percentage')} /><span>%</span></div></FormField><div className="checkbox-group full-width"><label><input type="checkbox" {...register('can_relocate')} /><span>{locale.t('ownerProfile.canRelocate')}</span></label></div><div className="form-section-title full-width"><h2>{locale.t('ownerProfile.skills')}</h2><p>{locale.t('ownerProfile.skillsHint')}</p></div><div className="full-width"><TagInput value={skills} onChange={(value) => setValue('skills', value, { shouldDirty: true })} /></div><div className="form-section-title full-width split-title"><div><h2>{locale.t('ownerProfile.previousProjects')}</h2><p>{locale.t('ownerProfile.projectsHint')}</p></div><button type="button" className="button button-secondary" onClick={() => projects.append({ name: '', description: '' })}>{locale.t('ownerProfile.addProject')}</button></div><div className="repeat-list full-width">{projects.fields.length === 0 && <p className="muted-box">{locale.t('ownerProfile.noProjects')}</p>}{projects.fields.map((field, index) => <div className="repeat-row" key={field.id}><FormField label={locale.t('ownerProfile.projectName')}><input {...register(`previous_projects.${index}.name`)} /></FormField><FormField label={locale.t('ownerProfile.shortDescription')}><input {...register(`previous_projects.${index}.description`)} /></FormField><button className="remove-button" type="button" onClick={() => projects.remove(index)}>{locale.t('common.delete')}</button></div>)}</div><div className="form-section-title full-width split-title"><div><h2>{locale.t('ownerProfile.previousCompanies')}</h2><p>{locale.t('ownerProfile.companiesHint')}</p></div><button type="button" className="button button-secondary" onClick={() => companies.append({ name: '', role: '' })}>{locale.t('ownerProfile.addCompany')}</button></div><div className="repeat-list full-width">{companies.fields.length === 0 && <p className="muted-box">{locale.t('ownerProfile.noCompanies')}</p>}{companies.fields.map((field, index) => <div className="repeat-row" key={field.id}><FormField label={locale.t('ownerProfile.companyName')}><input {...register(`previous_companies.${index}.name`)} /></FormField><FormField label={locale.t('ownerProfile.role')}><input {...register(`previous_companies.${index}.role`)} /></FormField><button className="remove-button" type="button" onClick={() => companies.remove(index)}>{locale.t('common.delete')}</button></div>)}</div><div className="form-actions full-width"><button className="button button-primary" disabled={mutation.isPending} type="submit">{mutation.isPending ? <><InlineLoader /> {locale.t('common.saving')}</> : locale.t('common.save')}</button></div></form></section></div>
+}
