@@ -18,10 +18,16 @@ final class UpdateUserProfileRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'location_input_mode' => ['nullable', Rule::in(['manual', 'directory'])],
             'nationality_country_id' => ['nullable', 'integer', 'exists:countries,id'],
             'residence_country_id' => ['nullable', 'integer', 'exists:countries,id'],
             'governorate_id' => ['nullable', 'integer', 'exists:governorates,id'],
             'city_id' => ['nullable', 'integer', 'exists:cities,id'],
+            'nationality_text' => ['nullable', 'string', 'max:120'],
+            'residence_country_text' => ['nullable', 'string', 'max:120'],
+            'region_text' => ['nullable', 'string', 'max:160'],
+            'city_text' => ['nullable', 'string', 'max:160'],
+            'postal_code' => ['nullable', 'string', 'max:32'],
             'phone_country_code' => ['nullable', 'string', 'max:12'],
             'phone_number' => ['nullable', 'string', 'regex:/^[0-9+()\-\s]{6,32}$/'],
             'general_address' => ['nullable', 'string', 'max:255'],

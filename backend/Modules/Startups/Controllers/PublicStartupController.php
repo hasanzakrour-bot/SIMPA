@@ -85,6 +85,7 @@ final class PublicStartupController extends Controller
                 'markets' => fn ($query) => $query->where('is_public', true)->with(['country','governorate','city']),
                 'partnerships' => fn ($query) => $query->where('is_public', true),
                 'documents' => fn ($query) => $query->where('privacy_level', 'public'),
+                'links' => fn ($query) => $query->where('is_public', true),
             ])
             ->firstOrFail();
 

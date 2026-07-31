@@ -51,6 +51,7 @@ final class StartupProject extends Model
     public function milestones(): HasMany { return $this->hasMany(StartupMilestone::class)->orderBy('sort_order'); }
     public function fundingRequest(): HasOne { return $this->hasOne(StartupFundingRequest::class); }
     public function documents(): HasMany { return $this->hasMany(StartupDocument::class); }
+    public function links(): HasMany { return $this->hasMany(StartupProjectLink::class)->orderBy('sort_order')->orderBy('id'); }
     public function statusHistories(): HasMany { return $this->hasMany(StartupStatusHistory::class)->latest('created_at'); }
     public function teamMembers(): HasMany { return $this->hasMany(StartupTeamMember::class)->orderBy('id'); }
     public function teamInvitations(): HasMany { return $this->hasMany(StartupTeamInvitation::class); }

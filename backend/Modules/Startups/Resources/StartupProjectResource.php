@@ -9,6 +9,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\Categories\Resources\StartupCategoryResource;
 use Modules\StartupDocuments\Resources\StartupDocumentResource;
 use Modules\StartupTeams\Resources\StartupTeamMemberResource;
+use Modules\Startups\Resources\StartupProjectLinkResource;
 
 final class StartupProjectResource extends JsonResource
 {
@@ -131,6 +132,7 @@ final class StartupProjectResource extends JsonResource
             ),
             'funding_request' => new StartupFundingRequestResource($this->whenLoaded('fundingRequest')),
             'documents' => StartupDocumentResource::collection($this->whenLoaded('documents')),
+            'links' => StartupProjectLinkResource::collection($this->whenLoaded('links')),
             'review' => $this->when(
                 $user?->id === $this->owner_user_id || $user?->can('startups.review') === true,
                 [

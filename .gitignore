@@ -48,3 +48,48 @@ simpa-database.sql
 node_modules
 vendor
 backups
+docs/database/mysql-access-*.txt
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.testing
+frontend/.env
+mobile/.env
+
+# Dependencies and builds
+backend/vendor/
+frontend/node_modules/
+frontend/dist/
+mobile/node_modules/
+
+# Runtime data
+backend/storage/logs/*
+backend/storage/framework/cache/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+
+# Databases and backups
+*.sql
+backups/
+.phase-backups/
+.simpa-progress/
+
+# Installation and repair packages
+*.zip
+*.sha256
+phase*/
+*-fix/
+*-update/
+database-recovery-test-isolation/
+full-fake-data*/
+mysql-*-fix/
+manual-address*/
+localization-*/
+release-*/
+integrated-*/
+
+# Credential reports
+docs/database/mysql-access-*.txt

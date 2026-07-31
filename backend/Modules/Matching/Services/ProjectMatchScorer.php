@@ -111,8 +111,14 @@ final class ProjectMatchScorer
             $projectCategoryIds[] = (int) $project->primary_category_id;
         }
         $projectCategoryIds = array_values(array_unique($projectCategoryIds));
+
         $excluded = $preference->excludedCategories->pluck('id')->map(fn ($id): int => (int) $id)->all();
-        $preferred = $preference->preferredCategories->pluck('id')->map(fn ($id): int => (int) $id)->all();
+        $preferredPriorities = $preference->preferredCategories
+            ->mapWithKeys(static fn ($category): array => [
+                (int) $category->id => max(1, (int) ($category->pivot?->priority ?? 1)),
+            ])
+            ->all();
+        $preferred = array_map('intval', array_keys($preferredPriorities));
         $excludedHit = array_values(array_intersect($projectCategoryIds, $excluded));
 
         $exclusions = [];
@@ -133,16 +139,27 @@ final class ProjectMatchScorer
             ]);
         }
 
-        if ($project->primary_category_id !== null && in_array((int) $project->primary_category_id, $preferred, true)) {
-            return $this->detail(100, 'المجال الرئيسي للمشروع يطابق مجالًا مفضلًا للمستثمر.', 'The project primary category matches an investor preference.', [
+        if ($project->primary_category_id !== null && isset($preferredPriorities[(int) $project->primary_category_id])) {
+            $priority = $preferredPriorities[(int) $project->primary_category_id];
+            $score = max(85, 100 - (($priority - 1) * 5));
+
+            return $this->detail($score, 'المجال الرئيسي للمشروع يطابق مجالًا مفضلًا للمستثمر حسب ترتيب الأولوية.', 'The startup primary sector matches an investor preference according to its priority.', [
                 'primary_category_id' => (int) $project->primary_category_id,
+                'investor_priority' => $priority,
             ], $exclusions);
         }
 
         $subcategoryHits = array_values(array_intersect($projectCategoryIds, $preferred));
         if ($subcategoryHits !== []) {
-            return $this->detail(90, 'يوجد تطابق بين المجالات الفرعية للمشروع واهتمامات المستثمر.', 'The project subcategories match investor interests.', [
+            $bestPriority = min(array_map(
+                static fn (int $categoryId): int => $preferredPriorities[$categoryId] ?? 100,
+                $subcategoryHits
+            ));
+            $score = max(70, 92 - (($bestPriority - 1) * 4));
+
+            return $this->detail($score, 'يوجد تطابق بين المجالات الفرعية للمشروع واهتمامات المستثمر.', 'The startup secondary sectors match investor interests.', [
                 'matched_category_ids' => $subcategoryHits,
+                'best_investor_priority' => $bestPriority,
             ], $exclusions);
         }
 
@@ -150,7 +167,7 @@ final class ProjectMatchScorer
             'project_category_ids' => $projectCategoryIds,
             'preferred_category_ids' => $preferred,
         ], $exclusions, [
-            $this->suggestion('category', 'راجع تصنيف المشروع ومجالاته الفرعية.', 'Review the project category and subcategory classification.'),
+            $this->suggestion('category', 'راجع تصنيف المشروع ومجالاته الفرعية.', 'Review the startup primary and secondary sector classification.'),
         ]);
     }
 

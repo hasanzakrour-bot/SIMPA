@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Modules\Conversations\Models\Conversation;
 use Modules\Deals\Models\Deal;
+use Modules\Support\Models\SupportTicket;
 use RuntimeException;
 
 final class PrivateChannelAuthorizationService
@@ -49,6 +50,10 @@ final class PrivateChannelAuthorizationService
             return $this->canAccessDeal($user, (int) $matches[1]);
         }
 
+        if (preg_match('/^support-ticket\.(\d+)$/', $channel, $matches) === 1) {
+            return $this->canAccessSupportTicket($user, (int) $matches[1]);
+        }
+
         return false;
     }
 
@@ -77,6 +82,19 @@ final class PrivateChannelAuthorizationService
                     ->orWhereHas('participants', static fn ($participant) => $participant
                         ->where('user_id', $user->getKey()));
             })
+            ->exists();
+    }
+
+
+    public function canAccessSupportTicket(User $user, int $ticketId): bool
+    {
+        if ($user->can('support.tickets.manage')) {
+            return true;
+        }
+
+        return SupportTicket::query()
+            ->whereKey($ticketId)
+            ->where('requester_user_id', $user->getKey())
             ->exists();
     }
 

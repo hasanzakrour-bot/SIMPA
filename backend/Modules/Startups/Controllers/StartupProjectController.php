@@ -71,7 +71,7 @@ final class StartupProjectController extends Controller
             new StartupProjectResource($startupProject->load([
                 'owner:id,name,email', 'reviewer:id,name,email', 'primaryCategory', 'categories',
                 'tags', 'country', 'governorate', 'city', 'milestones',
-                'fundingRequest.allocations', 'documents', 'statusHistories.actor:id,name,email',
+                'fundingRequest.allocations', 'documents', 'links', 'statusHistories.actor:id,name,email',
                 'teamMembers.project', 'metrics', 'financials', 'competitors',
                 'markets.country', 'markets.governorate', 'markets.city', 'partnerships', 'ownerships',
             ])),

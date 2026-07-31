@@ -13,3 +13,6 @@ Broadcast::channel('conversation.{conversationId}', static fn ($user, int $conve
 
 Broadcast::channel('deal.{dealId}', static fn ($user, int $dealId): bool =>
     app(PrivateChannelAuthorizationService::class)->canAccessChannel($user, 'deal.'.$dealId));
+
+Broadcast::channel('support-ticket.{ticketId}', static fn ($user, int $ticketId): bool =>
+    app(PrivateChannelAuthorizationService::class)->canAccessChannel($user, 'support-ticket.'.$ticketId));

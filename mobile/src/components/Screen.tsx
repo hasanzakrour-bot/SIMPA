@@ -1,0 +1,6 @@
+import { PropsWithChildren, ReactNode } from 'react'
+import { SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { theme } from '../theme'
+export function Screen({title,subtitle,children,right}:{title:string;subtitle?:string;children:ReactNode;right?:ReactNode}){return <SafeAreaView style={styles.safe}><ScrollView contentContainerStyle={styles.content}><View style={styles.header}><View style={{flex:1}}><Text style={styles.kicker}>SIMPA</Text><Text style={styles.title}>{title}</Text>{subtitle&&<Text style={styles.subtitle}>{subtitle}</Text>}</View>{right}</View>{children}</ScrollView></SafeAreaView>}
+export function Card({children}:PropsWithChildren){return <View style={styles.card}>{children}</View>}
+export const styles=StyleSheet.create({safe:{flex:1,backgroundColor:theme.background},content:{padding:18,gap:14},header:{flexDirection:'row',alignItems:'flex-start',gap:12,marginBottom:6},kicker:{color:theme.brand,fontSize:11,fontWeight:'800',letterSpacing:2},title:{fontSize:29,fontWeight:'800',color:theme.ink,marginTop:6,textAlign:'left'},subtitle:{color:theme.muted,lineHeight:22,marginTop:7,textAlign:'left'},card:{backgroundColor:theme.surface,borderColor:theme.line,borderWidth:1,borderRadius:12,padding:16,gap:10}})

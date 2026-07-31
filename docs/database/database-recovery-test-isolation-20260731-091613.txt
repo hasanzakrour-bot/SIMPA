@@ -1,0 +1,16 @@
+SIMPA database recovery and PHPUnit isolation
+=============================================
+Date: 2026-07-31 09:19:28
+Main database: simpa_db
+Testing database: simpa_test
+Main users after isolated test: 6
+startup_owner role count: 1
+investor role count: 1
+Main database backup: F:\مشاريع حسن\SIMPA\backups\database-recovery\simpa_db-before-recovery-20260731-091613.sql
+Patch backup: F:\مشاريع حسن\SIMPA\.phase-backups\database-recovery-test-isolation-20260731-091613
+
+Result:
+- Main database roles and fake data were restored.
+- Registration was tested against the isolated test database.
+- Future PHPUnit tests are forced to use simpa_test.
+- RefreshDatabase can no longer empty simpa_db.

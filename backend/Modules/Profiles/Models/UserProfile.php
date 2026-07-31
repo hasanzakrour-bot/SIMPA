@@ -16,10 +16,12 @@ final class UserProfile extends Model
 {
     protected $fillable = [
         'user_id', 'nationality_country_id', 'residence_country_id',
-        'governorate_id', 'city_id', 'avatar_path', 'phone_country_code',
-        'phone_number', 'general_address', 'birth_date', 'job_title', 'bio',
-        'years_experience', 'linkedin_url', 'website_url', 'preferred_language',
-        'communication_preferences', 'completion_percentage', 'phone_verified_at',
+        'governorate_id', 'city_id', 'location_input_mode', 'nationality_text',
+        'residence_country_text', 'region_text', 'city_text', 'postal_code',
+        'avatar_path', 'phone_country_code', 'phone_number', 'general_address',
+        'birth_date', 'job_title', 'bio', 'years_experience', 'linkedin_url',
+        'website_url', 'preferred_language', 'communication_preferences',
+        'completion_percentage', 'phone_verified_at',
     ];
 
     protected $casts = [

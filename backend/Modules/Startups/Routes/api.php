@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Startups\Controllers\AdminStartupReviewController;
 use Modules\Startups\Controllers\PublicStartupController;
 use Modules\Startups\Controllers\StartupProjectController;
+use Modules\Startups\Controllers\StartupProjectLinkController;
 use Modules\Startups\Controllers\StartupExtendedProfileController;
 use Modules\StartupTeams\Controllers\StartupTeamMemberController;
 
@@ -36,6 +37,8 @@ Route::prefix('api/v1/startups')
             ->name('api.v1.startups.funding.allocations.update');
         Route::put('/{startupProject}/milestones', [StartupProjectController::class, 'replaceMilestones'])
             ->name('api.v1.startups.milestones.update');
+        Route::put('/{startupProject}/links', [StartupProjectLinkController::class, 'replace'])
+            ->name('api.v1.startups.links.replace');
         Route::post('/{startupProject}/submit', [StartupProjectController::class, 'submit'])
             ->name('api.v1.startups.submit');
         Route::get('/{startupProject}/team', [StartupTeamMemberController::class, 'index'])->name('api.v1.startups.team.index');
